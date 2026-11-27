@@ -60,16 +60,15 @@ Servidor -> cliente (única mensagem):
   "bedroom_light":false,
   "living_room_ac":false,
   "living_room_temperature":25.0,
-  "living_room_ac_target":24.0,
-  "ac_target_temperature":24.0
+  "living_room_ac_target":24.0
 },"origin":"..."}
 ```
 
-`origin` informativo (`"conexao"`, `"planta baixa"`, `"home assistant"`, `"sensor"`, `"ressincronizacao"`); o frontend só faz `Object.assign(state, message.state); render();`. `message.type === "state"`. `origin` não é usado para lógica. `ac_target_temperature` espelha `living_room_ac_target`; contrato usa `living_room_ac_target`. Estado local inicial `living_room_ac_target: 22.0` (`DEFAULT_AC_TARGET`) e `living_room_temperature: 25.0`, sobrescrito pelo snapshot do servidor (`HouseState` padrão alvo 24.0; HTML inicial `22.0°C`, sobrescrito por `renderAcTarget`).
+`origin` informativo (`"conexao"`, `"planta baixa"`, `"home assistant"`, `"sensor"`, `"ressincronizacao"`); o frontend só faz `Object.assign(state, message.state); render();`. `message.type === "state"`. `origin` não é usado para lógica. Estado local inicial `living_room_ac_target: 22.0` (`DEFAULT_AC_TARGET`) e `living_room_temperature: 25.0`, sobrescrito pelo snapshot do servidor (`HouseState` padrão alvo 24.0; HTML inicial `22.0°C`, sobrescrito por `renderAcTarget`).
 
 Cliente -> servidor (JSON `serde` tagged `type`, snake_case; `send` só se `socket.readyState === WebSocket.OPEN`; inválido é `warn` no servidor e ignorado):
 
-- `{"type":"toggle","device":"living_room_light" | "bedroom_light" | "living_room_ac"}` -> `ClientMessage::Toggle`. Servidor inverte `!current`. `toggle` liga/desliga; mudar alvo nunca chama `toggle`.
+- `{"type":"toggle","device":"living_room_light" | "bedroom_light" | "living_room_ac"}` -> `ClientMessage::Toggle`. Servidor inverte atomicamente em `App::toggle`. `toggle` liga/desliga; mudar alvo nunca chama `toggle`.
 - `{"type":"temperature","value":n}` -> `ClientMessage::Temperature`. Física envia cada nova leitura; `value` finito; servidor clampa 5..45, 1 decimal, publica `casa/sala/temperatura/state`. Origin `"sensor"`.
 - `{"type":"set_ac_target","value":n}` -> `ClientMessage::SetAcTarget`. Setpoint 18..30 passo 0.5; servidor re-clampa/arredonda; inválido/repetido ignorado; nunca desliga o ar; origin `"planta baixa"`.
 

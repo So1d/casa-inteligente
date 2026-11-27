@@ -82,7 +82,7 @@ A mesma mudança gera MQTT retained + `broadcast` WebSocket; `origin` identifica
 - `living_room_ac: bool` (padrão `false`): ar-condicionado ligado (`cool`).
 - `living_room_temperature: f32` (padrão `25.0`): temperatura atual da sala, sensor simulado no navegador, faixa plausível 5..45, 1 casa decimal.
 - `living_room_ac_target: f32` (padrão `AC_TEMP_DEFAULT=24.0`): temperatura alvo do ar, 18..30 passo 0.5.
-- `ac_target_temperature: f32` (padrão `24.0`): alias espelhando `living_room_ac_target`; mantido sincronizado por `set_ac_target_temperature`. Contrato frontend usa `living_room_ac_target`; não invente campos.
+
 
 `Device` (serde snake_case): `living_room_light`, `bedroom_light`, `living_room_ac`; `Device::ALL`; `command_topic()`, `state_topic()`, `from_command_topic()`, `name()`. `set(device, on)` só publica transição. Mudar o alvo nunca liga/desliga o ar nem publica modo. `ServerMessage::State` `{"type":"state","state":...,"origin":...}`; `ClientMessage` `{"type":"toggle"...}`, `{"type":"temperature"...}`, `{"type":"set_ac_target"...}`.
 

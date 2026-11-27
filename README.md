@@ -194,7 +194,7 @@ Prefixo `casa/`. **QoS 1** (`AtLeastOnce`). Estados publicados pelo Rust são **
 
 **Discovery (retained):** `homeassistant/light/casa_luz_sala/config`, `homeassistant/light/casa_luz_quarto/config`, `homeassistant/climate/casa_ar_sala/config`, `homeassistant/sensor/casa_temperatura_sala/config`; limpeza `homeassistant/switch/casa_ar_sala/config` (payload vazio). Climate: `modes: ["off","cool"]`, `min_temp: 18`, `max_temp: 30`, `temp_step: 0.5`, `temperature_unit: "C"`, `mode_command_topic`/`mode_state_topic`, `temperature_command_topic`/`temperature_state_topic`, `current_temperature_topic`. Ver [docs/mqtt.md](docs/mqtt.md).
 
-**WebSocket (`ws://<host>:3030/ws`, não é MQTT):** cliente→servidor `{"type":"toggle","device":"living_room_light"|"bedroom_light"|"living_room_ac"}`, `{"type":"temperature","value":<f32>}`, `{"type":"set_ac_target","value":<f32>}`; servidor→cliente `{"type":"state","state":{...},"origin":"conexao"|"ressincronizacao"|"planta baixa"|"sensor"|"home assistant"}`. Estado: `living_room_light`, `bedroom_light`, `living_room_ac`, `living_room_temperature`, `living_room_ac_target`, `ac_target_temperature`. Snapshot inicial no connect; reenvio em `Lagged`. Ver [docs/frontend.md](docs/frontend.md).
+**WebSocket (`ws://<host>:3030/ws`, não é MQTT):** cliente→servidor `{"type":"toggle","device":"living_room_light"|"bedroom_light"|"living_room_ac"}`, `{"type":"temperature","value":<f32>}`, `{"type":"set_ac_target","value":<f32>}`; servidor→cliente `{"type":"state","state":{...},"origin":"conexao"|"ressincronizacao"|"planta baixa"|"sensor"|"home assistant"}`. Estado: `living_room_light`, `bedroom_light`, `living_room_ac`, `living_room_temperature`, `living_room_ac_target`. Snapshot inicial no connect; reenvio em `Lagged`. Ver [docs/frontend.md](docs/frontend.md).
 
 ---
 
@@ -258,7 +258,7 @@ cargo build
 # Compilar (release, opcional)
 cargo build --release
 
-# Testes unitários (17/17; puro, sem broker, sem rede, sem navegador)
+# Testes unitários (25/25; puro, sem broker, sem rede, sem navegador)
 cargo test
 
 # Checar sintaxe do JavaScript do frontend (não substitui rodar no navegador; não exige build)

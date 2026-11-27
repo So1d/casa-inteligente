@@ -109,7 +109,7 @@ Tópico de estado: `casa/sala/ar/temperature/state`.
 
 O payload é um número em texto, com ponto ou vírgula decimal: `24`, `24.0`, `24.5`, `24,5`. Espaços nas pontas são aceitos. Valores são limitados a `18..30` °C inclusive, arredondados ao passo `0.5`, e o estado é publicado com uma casa decimal, por exemplo `24.0`, `24.5`, `30.0`. Valores não numéricos, vazios, `NaN`, infinitos ou inválidos são ignorados. Valor fora da faixa é trazido para o limite. No-op repetido não republica. Mudar o setpoint nunca liga nem desliga o ar-condicionado. Não existe comando separado para `temperature/state`.
 
-O setpoint padrão é `24.0`. O climate anuncia `min_temp=18`, `max_temp=30`, `temp_step=0.5`, `temperature_unit=C`. O app mantém `living_room_ac_target` e também atualiza `ac_target_temperature` no estado interno.
+O setpoint padrão é `24.0`. O climate anuncia `min_temp=18`, `max_temp=30`, `temp_step=0.5`, `temperature_unit=C`.
 
 ### Temperatura medida
 
