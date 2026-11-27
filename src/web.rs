@@ -5,14 +5,14 @@
 use std::sync::Arc;
 
 use axum::{
+    Router,
     extract::{
-        ws::{Message, WebSocket, WebSocketUpgrade},
         State,
+        ws::{Message, WebSocket, WebSocketUpgrade},
     },
     http::header,
     response::IntoResponse,
     routing::get,
-    Router,
 };
 use tokio::sync::broadcast::error::RecvError;
 use tracing::{info, warn};
@@ -123,12 +123,42 @@ async fn send(socket: &mut WebSocket, message: &ServerMessage) -> Result<(), axu
 async fn handle_client(app: &App, text: &str) {
     match serde_json::from_str::<ClientMessage>(text) {
         Ok(ClientMessage::Toggle { device }) => {
-            let current = app.snapshot().await.get(device);
-            info!(device = device.name(), "interruptor acionado na planta baixa");
-            app.apply(device, !current, "planta baixa").await;
+            info!(
+                device = device.name(),
+                "interruptor acionado na planta baixa"
+            );
+            app.toggle(device, "planta baixa").await;
         }
         Ok(ClientMessage::Temperature { value }) => app.temperature(value, "sensor").await,
         Ok(ClientMessage::SetAcTarget { value }) => app.set_ac_target(value, "planta baixa").await,
         Err(error) => warn!("mensagem inválida do navegador: {error}: {text}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::App;
+    use crate::state::HouseState;
+
+    #[tokio::test]
+    async fn invalid_client_message_is_ignored() {
+        let app = App::new();
+        handle_client(&app, "{not-json").await;
+        assert_eq!(app.snapshot().await, HouseState::default());
+    }
+
+    #[tokio::test]
+    async fn set_ac_target_message_updates_state() {
+        let app = App::new();
+        handle_client(&app, r#"{"type":"set_ac_target","value":24.5}"#).await;
+        assert_eq!(app.snapshot().await.living_room_ac_target, 24.5);
+    }
+
+    #[tokio::test]
+    async fn toggle_message_updates_state() {
+        let app = App::new();
+        handle_client(&app, r#"{"type":"toggle","device":"living_room_light"}"#).await;
+        assert!(app.snapshot().await.living_room_light);
     }
 }

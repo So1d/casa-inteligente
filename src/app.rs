@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use rumqttc::{AsyncClient, QoS};
-use tokio::sync::{broadcast, RwLock};
+use tokio::sync::{RwLock, broadcast};
 use tracing::{info, warn};
 
-use crate::state::{ac_mode_payload, state_payload, Device, HouseState, ServerMessage};
+use crate::state::{Device, HouseState, ServerMessage, ac_mode_payload, state_payload};
 
 /// Tópico da leitura de temperatura (o simulador publica, o HA assina).
 pub const TEMPERATURE_TOPIC: &str = "casa/sala/temperatura/state";
@@ -34,6 +34,16 @@ impl App {
 
     pub async fn set_client(&self, client: AsyncClient) {
         *self.client.write().await = Some(client);
+    }
+
+    /// Encerra o cliente MQTT no shutdown e impede novas publicações.
+    pub async fn disconnect_mqtt(&self) {
+        let client = self.client.write().await.take();
+        if let Some(client) = client
+            && let Err(error) = client.disconnect().await
+        {
+            warn!("falha ao desconectar MQTT no shutdown: {error}");
+        }
     }
 
     pub async fn snapshot(&self) -> HouseState {
@@ -62,6 +72,30 @@ impl App {
             current.clone()
         };
 
+        self.commit_device_change(device, on, origin, state).await;
+    }
+
+    /// Inverte o estado atual de forma atômica, sem check-then-act fora do lock.
+    pub async fn toggle(&self, device: Device, origin: &str) {
+        let (on, state) = {
+            let mut current = self.state.write().await;
+            let on = !current.get(device);
+            if !current.set(device, on) {
+                return;
+            }
+            (on, current.clone())
+        };
+
+        self.commit_device_change(device, on, origin, state).await;
+    }
+
+    async fn commit_device_change(
+        &self,
+        device: Device,
+        on: bool,
+        origin: &str,
+        state: HouseState,
+    ) {
         info!(
             device = device.name(),
             value = on,
@@ -91,8 +125,7 @@ impl App {
 
         info!(
             target = state.living_room_ac_target,
-            origin,
-            "temperatura alvo do ar atualizada"
+            origin, "temperatura alvo do ar atualizada"
         );
 
         self.publish(
@@ -138,7 +171,10 @@ impl App {
                 }
                 info!(topic, payload, "→ MQTT");
             }
-            None => warn!(topic, payload, "MQTT ainda não conectado; publicação perdida"),
+            None => warn!(
+                topic,
+                payload, "MQTT ainda não conectado; publicação perdida"
+            ),
         }
     }
 
@@ -149,5 +185,24 @@ impl App {
         };
         // Sem assinantes o envio falha silenciosamente, o que é esperado.
         let _ = self.events.send(message);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn concurrent_toggles_are_atomic() {
+        let app = App::new();
+        let first = Arc::clone(&app);
+        let second = Arc::clone(&app);
+
+        tokio::join!(
+            first.toggle(Device::LivingRoomLight, "teste-a"),
+            second.toggle(Device::LivingRoomLight, "teste-b")
+        );
+
+        assert!(!app.snapshot().await.living_room_light);
     }
 }

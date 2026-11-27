@@ -132,7 +132,6 @@ pub struct HouseState {
     pub living_room_temperature: f32,
     /// Temperatura alvo do ar-condicionado (modo cool manual).
     pub living_room_ac_target: f32,
-    pub ac_target_temperature: f32,
 }
 
 impl Default for HouseState {
@@ -143,7 +142,6 @@ impl Default for HouseState {
             living_room_ac: false,
             living_room_temperature: 25.0,
             living_room_ac_target: AC_TEMP_DEFAULT,
-            ac_target_temperature: AC_TEMP_DEFAULT,
         }
     }
 }
@@ -198,7 +196,6 @@ impl HouseState {
             return false;
         }
         self.living_room_ac_target = target;
-        self.ac_target_temperature = target;
         true
     }
 }
@@ -373,7 +370,6 @@ mod tests {
         assert!(!state.set_ac_target_temperature(24.0));
         assert!(state.set_ac_target_temperature(22.3));
         assert_eq!(state.living_room_ac_target, 22.5);
-        assert_eq!(state.ac_target_temperature, 22.5);
         assert!(!state.set_ac_target_temperature(22.5));
         assert!(!state.set_ac_target_temperature(f32::NAN));
         // Mudar o alvo nunca mexe no modo do ar-condicionado.
@@ -397,7 +393,10 @@ mod tests {
         assert_eq!(json["living_room_ac"], false);
         // snake_case em todos os campos.
         for key in json.as_object().expect("objeto").keys() {
-            assert!(key.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'));
+            assert!(
+                key.chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+            );
         }
     }
 

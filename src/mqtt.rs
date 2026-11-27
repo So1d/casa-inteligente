@@ -4,15 +4,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use rumqttc::{AsyncClient, Event, MqttOptions, Packet, QoS, Publish};
-use serde_json::{json, Value};
+use rumqttc::{AsyncClient, Event, MqttOptions, Packet, Publish, QoS};
+use serde_json::{Value, json};
 use tracing::{info, warn};
 
 use crate::app::{
-    App, AC_TEMPERATURE_COMMAND_TOPIC, AC_TEMPERATURE_STATE_TOPIC, TEMPERATURE_TOPIC,
+    AC_TEMPERATURE_COMMAND_TOPIC, AC_TEMPERATURE_STATE_TOPIC, App, TEMPERATURE_TOPIC,
 };
 use crate::state::{
-    ac_mode_payload, parse_ac_mode, parse_command, parse_temperature, state_payload, Device,
+    Device, ac_mode_payload, parse_ac_mode, parse_command, parse_temperature, state_payload,
 };
 
 /// Canais de comando assinados explicitamente (nunca canais de /state).
@@ -270,4 +270,57 @@ async fn publish_all_states(app: &App) {
         format!("{:.1}", state.living_room_temperature),
     )
     .await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_client() -> (AsyncClient, rumqttc::EventLoop) {
+        AsyncClient::new(MqttOptions::new("teste", "127.0.0.1", 1883), 128)
+    }
+
+    fn message(topic: &str, payload: &[u8]) -> Publish {
+        Publish::new(topic, QoS::AtLeastOnce, payload.to_vec())
+    }
+
+    #[tokio::test]
+    async fn invalid_light_payload_is_ignored() {
+        let app = App::new();
+        let (client, _eventloop) = test_client();
+        handle_message(&app, &client, message("casa/sala/luz/set", b"talvez")).await;
+        assert!(!app.snapshot().await.living_room_light);
+    }
+
+    #[tokio::test]
+    async fn invalid_ac_target_payload_is_ignored() {
+        let app = App::new();
+        let (client, _eventloop) = test_client();
+        handle_message(&app, &client, message(AC_TEMPERATURE_COMMAND_TOPIC, b"NaN")).await;
+        assert_eq!(app.snapshot().await.living_room_ac_target, 24.0);
+    }
+
+    #[tokio::test]
+    async fn ac_target_accepts_comma_and_clamps() {
+        let app = App::new();
+        let (client, _eventloop) = test_client();
+        handle_message(
+            &app,
+            &client,
+            message(AC_TEMPERATURE_COMMAND_TOPIC, b"24,5"),
+        )
+        .await;
+        assert_eq!(app.snapshot().await.living_room_ac_target, 24.5);
+
+        handle_message(&app, &client, message(AC_TEMPERATURE_COMMAND_TOPIC, b"99")).await;
+        assert_eq!(app.snapshot().await.living_room_ac_target, 30.0);
+    }
+
+    #[tokio::test]
+    async fn unknown_topic_is_ignored() {
+        let app = App::new();
+        let (client, _eventloop) = test_client();
+        handle_message(&app, &client, message("casa/desconhecido/set", b"ON")).await;
+        assert_eq!(app.snapshot().await, crate::state::HouseState::default());
+    }
 }
