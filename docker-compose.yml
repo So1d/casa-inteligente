@@ -1,0 +1,27 @@
+services:
+  # Broker MQTT local. Acesso anônimo de propósito: a demo roda na máquina do
+  # apresentador, sem nuvem e sem credenciais.
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: casa-mosquitto
+    ports:
+      - "1883:1883"
+    # :Z reetiqueta o arquivo para o SELinux do host (openSUSE enforcing).
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro,Z
+    restart: unless-stopped
+
+  # Home Assistant Core com a configuração versionada nesta pasta.
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: casa-homeassistant
+    depends_on:
+      - mosquitto
+    ports:
+      - "8123:8123"
+    # :Z reetiqueta a pasta para o SELinux do host (openSUSE enforcing).
+    volumes:
+      - ./homeassistant:/config:Z
+    environment:
+      - TZ=America/Sao_Paulo
+    restart: unless-stopped

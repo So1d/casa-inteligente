@@ -1,0 +1,18 @@
+# Build do Rust
+/target
+
+# Arquivos gerados pelo Home Assistant em tempo de execução
+homeassistant/.storage/
+homeassistant/.cloud/
+homeassistant/.cache/
+homeassistant/.HA_VERSION
+homeassistant/home-assistant_v2.db*
+homeassistant/home-assistant.log*
+homeassistant/deps/
+homeassistant/tts/
+homeassistant/backups/
+
+# Editores
+.idea/
+.vscode/
+*.swp

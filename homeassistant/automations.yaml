@@ -1,0 +1,21 @@
+- id: ligar_ar_quando_quente
+  alias: "Ligar o ar quando a sala passar de 28 °C"
+  description: "Termostato ativável: só liga quando está ligado; não desliga sozinho."
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.temperatura_sala
+      above: 28
+  conditions:
+    - condition: state
+      entity_id: input_boolean.termostato_automatico
+      state: "on"
+    - condition: state
+      entity_id: climate.ar_condicionado_sala
+      state: "off"
+  actions:
+    - action: climate.turn_on
+      target: { entity_id: climate.ar_condicionado_sala }
+    - action: climate.set_temperature
+      target: { entity_id: climate.ar_condicionado_sala }
+      data: { temperature: 24 }

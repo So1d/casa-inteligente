@@ -1,0 +1,32 @@
+# Configuração mínima do Home Assistant para a demonstração.
+#
+# O vínculo com o broker MQTT NÃO é feito aqui: desde 2023 ele só existe pelo
+# config flow da interface (Configurações > Dispositivos e serviços >
+# Adicionar integração > MQTT). Isso é um passo manual de primeira execução,
+# documentado no README.
+#
+# As entidades (luzes, ar e sensor) chegam sozinhas por MQTT Discovery,
+# publicadas pelo simulador em Rust.
+
+homeassistant:
+  name: Casa Inteligente
+  latitude: -25.3444
+  longitude: -54.0694
+  elevation: 350
+  unit_system: metric
+  temperature_unit: C
+  time_zone: America/Sao_Paulo
+
+# Necessário no primeiro boot para criar a conta do dono da casa.
+onboarding:
+
+frontend:
+api:
+config:
+
+input_boolean:
+  termostato_automatico:
+    name: Termostato automático
+    icon: mdi:thermostat-auto
+
+automation: !include automations.yaml

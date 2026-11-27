@@ -1,0 +1,280 @@
+/* Paleta Gruber Darker com os acentos aprovados, pensada para projetor:
+   fundo escuro, traços grossos e texto grande. */
+:root {
+  --bg: #222222;
+  --surface: #2b2b2b;
+  --surface-2: #2f2f2f;
+  --text: #BCC4C9;
+  --text-bright: #FEFEFE;
+  --muted: #80899C;
+  --border: #0B0D0F;
+  --sage: #6F9C7F;
+  --yellow: #FFDD33;
+  --blue: #96A6C8;
+  --red: #FF4F58;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Fira Code", ui-monospace, "Cascadia Mono", monospace;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  border-bottom: 2px solid var(--border);
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--text-bright);
+  letter-spacing: 0.5px;
+}
+
+h1 span {
+  margin-left: 10px;
+  color: var(--sage);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.status .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+}
+
+.status.online .dot {
+  background: var(--sage);
+  box-shadow: 0 0 10px var(--sage);
+}
+
+.status.online { color: var(--text); }
+
+main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+svg {
+  width: min(100%, 1100px);
+  height: auto;
+}
+
+footer {
+  padding: 12px 28px 22px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* --- planta baixa --- */
+
+.floor { fill: var(--surface); }
+.floor.alt { fill: var(--surface-2); }
+
+.furniture rect,
+.furniture circle {
+  fill: #2f2f2f;
+  stroke: var(--border);
+  stroke-width: 6;
+}
+
+.furniture line {
+  stroke: var(--surface);
+  stroke-width: 4;
+}
+
+.wall {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 16;
+}
+
+.door { stroke: var(--bg); stroke-width: 16; }
+
+.room-label {
+  fill: var(--sage);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 9px;
+}
+
+/* --- dispositivos --- */
+
+.device { cursor: pointer; outline: none; }
+
+.cable { stroke: #3a3a3a; stroke-width: 5; }
+
+.bulb {
+  fill: #333333;
+  stroke: var(--border);
+  stroke-width: 5;
+  transition: fill 0.15s;
+}
+
+.bulb-core { fill: #3a3a3a; transition: fill 0.15s; }
+
+.glow {
+  fill: url(#lampGlow);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+.device.on .bulb { fill: var(--yellow); }
+.device.on .bulb-core { fill: #FFF554; }
+.device.on .glow { opacity: 0.6; }
+
+.device:hover .bulb,
+.device:focus-visible .bulb { stroke: var(--sage); }
+
+.device:focus-visible .device-label { fill: var(--text-bright); }
+
+.device-label {
+  fill: var(--text);
+  font-size: 15px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.ac-body {
+  fill: #303030;
+  stroke: var(--border);
+  stroke-width: 5;
+  transition: fill 0.15s;
+}
+
+.ac-vent { stroke: var(--border); stroke-width: 4; pointer-events: none; }
+
+.ac-led { fill: #444444; transition: fill 0.15s; }
+
+.device.on .ac-body { fill: var(--blue); }
+.device.on .ac-led { fill: var(--text-bright); }
+
+/* --- painel do sensor --- */
+
+.panel {
+  fill: #1b1b1b;
+  stroke: var(--border);
+  stroke-width: 5;
+}
+
+.panel-title {
+  fill: var(--muted);
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-anchor: middle;
+}
+
+.temp {
+  font-size: 46px;
+  font-weight: 700;
+  text-anchor: middle;
+  transition: fill 0.25s;
+}
+
+.temp.cold { fill: var(--blue); }
+.temp.warm { fill: var(--sage); }
+.temp.hot { fill: var(--red); }
+
+.temp-unit {
+  fill: var(--text);
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+.bar-bg { fill: #2f2f2f; }
+
+.bar {
+  fill: var(--sage);
+  transition: width 0.2s, fill 0.2s;
+}
+
+.bar.cold { fill: var(--blue); }
+.bar.hot { fill: var(--red); }
+
+/* --- painel do ar-condicionado: seletor de temperatura alvo --- */
+
+.ac-panel .panel-title { letter-spacing: 2px; }
+
+.ac-target {
+  fill: var(--text-bright);
+  font-size: 30px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.ac-step {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Fira Code", ui-monospace, "Cascadia Mono", monospace;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-bright);
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 0;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.ac-step:hover,
+.ac-step:focus-visible {
+  border-color: var(--sage);
+  background: var(--surface);
+  outline: 2px solid var(--sage);
+  outline-offset: 1px;
+}
+
+.ac-step:active {
+  background: var(--sage);
+  color: var(--bg);
+}
+
+.ac-step:disabled {
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--border);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* painel do setpoint do ar: menor, no canto */
+.sensor-panel .panel,
+.ac-panel .panel { stroke-width: 4; }
+.ac-panel .ac-target { font-size: 22px; font-variant-numeric: tabular-nums; }
+.ac-panel .ac-panel-title { font-size: 11px; }
+.ac-panel .ac-step { font-size: 18px; }

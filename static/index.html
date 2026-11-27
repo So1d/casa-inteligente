@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casa Inteligente, simulador MQTT</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Casa Inteligente <span>simulador MQTT</span></h1>
+    <div id="status" class="status" role="status">
+      <span class="dot"></span>
+      <span id="status-text">conectando…</span>
+    </div>
+  </header>
+
+  <main>
+    <svg viewBox="0 0 1000 620" role="img" aria-label="Planta baixa da casa">
+      <defs>
+        <radialGradient id="lampGlow">
+          <stop offset="0%" stop-color="#FFDD33" stop-opacity="0.85"/>
+          <stop offset="55%" stop-color="#FFDD33" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#FFDD33" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- pisos -->
+      <rect class="floor" x="40" y="40" width="560" height="520"/>
+      <rect class="floor alt" x="600" y="40" width="360" height="520"/>
+
+      <!-- móveis -->
+      <g class="furniture">
+        <rect x="80" y="380" width="250" height="110" rx="12"/>
+        <line x1="163" y1="392" x2="163" y2="478"/>
+        <line x1="246" y1="392" x2="246" y2="478"/>
+        <circle cx="250" cy="290" r="55"/>
+        <rect x="640" y="350" width="290" height="140" rx="12"/>
+        <rect x="655" y="365" width="90" height="110" rx="10"/>
+      </g>
+
+      <!-- paredes -->
+      <rect class="wall" x="40" y="40" width="920" height="520"/>
+      <line class="wall" x1="600" y1="40" x2="600" y2="560"/>
+      <!-- vãos de porta -->
+      <line class="door" x1="600" y1="320" x2="600" y2="400"/>
+      <line class="door" x1="280" y1="560" x2="360" y2="560"/>
+
+      <text class="room-label" x="80" y="540">SALA</text>
+      <text class="room-label" x="640" y="540">QUARTO</text>
+
+      <!-- Luz da Sala -->
+      <g class="device" data-device="living_room_light" tabindex="0" role="button"
+         aria-label="Luz da Sala" aria-pressed="false">
+        <circle class="glow" cx="250" cy="150" r="140"/>
+        <line class="cable" x1="250" y1="40" x2="250" y2="122"/>
+        <circle class="bulb" cx="250" cy="148" r="26"/>
+        <circle class="bulb-core" cx="250" cy="148" r="11"/>
+        <text class="device-label" x="250" y="206">Luz da Sala</text>
+      </g>
+
+      <!-- Luz do Quarto -->
+      <g class="device" data-device="bedroom_light" tabindex="0" role="button"
+         aria-label="Luz do Quarto" aria-pressed="false">
+        <circle class="glow" cx="780" cy="150" r="140"/>
+        <line class="cable" x1="780" y1="40" x2="780" y2="122"/>
+        <circle class="bulb" cx="780" cy="148" r="26"/>
+        <circle class="bulb-core" cx="780" cy="148" r="11"/>
+        <text class="device-label" x="780" y="206">Luz do Quarto</text>
+      </g>
+
+      <!-- Ar-Condicionado da Sala -->
+      <g class="device" data-device="living_room_ac" tabindex="0" role="button"
+         aria-label="Ar-Condicionado da Sala" aria-pressed="false">
+        <rect class="ac-body" x="430" y="58" width="150" height="42" rx="6"/>
+        <line class="ac-vent" x1="444" y1="78" x2="566" y2="78"/>
+        <line class="ac-vent" x1="444" y1="88" x2="566" y2="88"/>
+        <circle class="ac-led" cx="564" cy="69" r="4"/>
+        <text class="device-label" x="505" y="128">Ar-Condicionado</text>
+      </g>
+
+      <!-- painel do sensor de temperatura: coords locais, move por translate(x y) -->
+      <g class="sensor-panel" transform="translate(430 390)">
+        <rect class="panel" x="0" y="0" width="150" height="150" rx="0"/>
+        <text class="panel-title" x="75" y="26">SENSOR SALA</text>
+        <text id="temperature-value" class="temp warm" x="75" y="96">25.0</text>
+        <text class="temp-unit" x="75" y="120">°C</text>
+        <rect class="bar-bg" x="10" y="134" width="130" height="8" rx="0"/>
+        <rect id="temperature-bar" class="bar" x="10" y="134" width="0" height="8" rx="0"/>
+      </g>
+
+      <!-- seletor de temperatura alvo: menor, no canto, coords locais, move por translate(x y) -->
+      <g class="ac-panel" aria-label="Ar-condicionado, temperatura alvo" transform="translate(52 52)">
+        <rect class="panel" x="0" y="0" width="88" height="84" rx="0"/>
+        <text class="panel-title ac-panel-title" x="44" y="15" text-anchor="middle">ALVO</text>
+        <text id="ac-target-value" class="ac-target" x="44" y="40" text-anchor="middle">22.0°C</text>
+        <foreignObject x="8" y="52" width="30" height="26">
+          <button type="button" class="ac-step ac-target-minus" id="ac-target-minus"
+                  xmlns="http://www.w3.org/1999/xhtml" aria-label="Diminuir temperatura alvo"
+                  style="width: 100%; height: 100%;">−</button>
+        </foreignObject>
+        <foreignObject x="50" y="52" width="30" height="26">
+          <button type="button" class="ac-step ac-target-plus" id="ac-target-plus"
+                  xmlns="http://www.w3.org/1999/xhtml" aria-label="Aumentar temperatura alvo"
+                  style="width: 100%; height: 100%;">+</button>
+        </foreignObject>
+      </g>
+    </svg>
+  </main>
+
+  <footer>
+    Clique nos dispositivos para acionar. Cada mudança vai ao broker MQTT e volta
+    confirmada pelo Home Assistant. A automação liga o ar sozinha quando a sala esquenta.
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
